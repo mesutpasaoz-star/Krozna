@@ -1,0 +1,2 @@
+# Krozna
+bilgilendirme
