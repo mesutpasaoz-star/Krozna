@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TechSoru - Bilgilendirme ve Forum Sitesi</title>
+    <style>
+        /* Genel Sayfa Ayarları */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #f1f5f9;
+            color: #334155;
+        }
+
+        /* 1. ÜST TARAF (TURKUAZ HEADER) */
+        header {
+            background-color: #14b8a6; /* Canlı Turkuaz Renk */
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        header h1 {
+            color: white;
+            font-size: 24px;
+            font-weight: 700;
+        }
+
+        /* ARA ÇUBUĞU */
+        .search-container {
+            width: 100%;
+            max-width: 500px;
+        }
+
+        .search-bar {
+            width: 100%;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 25px;
+            font-size: 16px;
+            outline: none;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            transition: all 0.3s;
+        }
+
+        .search-bar:focus {
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        }
+
+        /* 2. KARE KARE SORULAR ALANI (GRID) */
+        .grid-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 25px;
+            padding: 40px 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* SORU KARELERİ */
+        .card {
+            background-color: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            aspect-ratio: 1 / 1; /* Tam kare olmasını sağlar */
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            border-top: 5px solid #0d9488; /* Üstünde koyu turkuaz çizgi */
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.12);
+        }
+
+        .card-title {
+            font-size: 18px;
+            font-weight: 600;
+            line-height: 1.4;
+            color: #1e293b;
+        }
+
+        .card-footer {
+            font-size: 13px;
+            color: #94a3b8;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        /* 3. TIKLANINCA AÇILAN PENCERE (MODAL / YORUMLAR) */
+        .modal {
+            display: none; /* İlk başta gizli */
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5); /* Arkayı karartır */
+            justify-content: center;
+            align-items: center;
+            z-index: 200;
+            padding: 20px;
+        }
+
+        .modal-content {
+            background-color: white;
+            padding: 30px;
+            border-radius: 20px;
+            max-width: 600px;
+            width: 100%;
+            max-height: 80vh;
+            overflow-y: auto; /* Yorumlar çoksa kaydırılabilir yapar */
+            position: relative;
+            animation: acilisEfekti 0.3s ease-out;
+        }
+
+        @keyframes acilisEfekti {
+            from { transform: scale(0.9); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            font-size: 28px;
+            cursor: pointer;
+            color: #64748b;
+        }
+
+        .close-btn:hover {
+            color: #1e293b;
+        }
+
+        .modal-question {
+            font-size: 20px;
+            font-weight: 700;
+            color: #14b8a6;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #f1f5f9;
+        }
+
+        /* YORUM KUTULARI */
+        .comments-section h3 {
+            font-size: 16px;
+            margin-bottom: 10px;
+            color: #475569;
+        }
+
+        .comment {
+            background-color: #f8fafc;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 12px;
+            border-left: 4px solid #14b8a6;
+            font-size: 15px;
+            line-height: 1.5;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ÜST BAR (TURKUAZ + ARA ÇUBUĞU) -->
+    <header>
+        <h1>TechSoru Bilgilendirme Platformu</h1>
+        <div class="search-container">
+            <input type="text" id="searchInput" class="search-bar" placeholder="Sorularda veya konularda ara...">
+        </div>
+    </header>
+
+    <!-- KARE SORU KUTULARI -->
+    <div class="grid-container" id="cardsContainer">
+        <!-- Sorular JavaScript ile buraya otomatik gelecek -->
+    </div>
+
+    <!-- TIKLANINCA AÇILAN YORUM PENCERESİ -->
+    <div class="modal" id="commentModal">
+        <div class="modal-content">
+            <span class="close-btn" id="closeModal">&times;</span>
+            <div class="modal-question" id="modalQuestionText">Soru Buraya Gelecek</div>
+            <div class="comments-section">
+                <h3>Cevaplar & Yorumlar</h3>
+                <div id="commentsContainer">
+                    <!-- Yorumlar JavaScript ile buraya dolacak -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- AKILLI MOTOR (JAVASCRIPT) -->
+    <script>
+        // SİTEDEKİ SORULAR VE YORUMLARIN VERİSİ (Buraları istediğin gibi değiştirebilirsin)
+        const sorularVerisi = [
+            {
+                soru: "Bilgisayarımda Valorant ve CS2 kasıyor, FPS arttırmak için ne yapmalıyım?",
+                kategori: "Donanım & Oyun",
+                yorumlar: [
+                    "Windows Gelişmiş Sistem Ayarları'ndan 'En iyi performans' seçeneğini aktif et kanka.",
+                    "Ekran kartı sürücülerini (Driver) mutlaka güncelle, çok fark ediyor.",
+                    "Arka planda çalışan gereksiz Discord, Chrome gibi uygulamaları kapatıp oyuna gir."
+                ]
+            },
+            {
+                soru: "Arduino projelerinde harici motor sürücü kullanırken pil bağlantısı nasıl olmalı?",
+                kategori: "Elektronik & Robotik",
+                yorumlar: [
+                    "Arduino'nun 5V çıkışı motoru beslemeye yetmez, reset atar. Kesinlikle harici 9V veya Li-ion pil kullanmalısın.",
+                    "Harici pilin eksi (-) kutbunu (GND) mutlaka Arduino'nun GND pinine bağlamalısın, yoksa devre çalışmaz!"
+                ]
+            },
+            {
+                soru: "GitHub Pages siteme Google AdSense reklamları ekleyerek nasıl para kazanabilirim?",
+                kategori: "Web Yazılım",
+                yorumlar: [
+                    "Öncelikle sitene özgün bilgilendirici yazılar ekle. Sonra Google AdSense hesabı açıp sana verilen kodu sitenin kodlarına ekle.",
+                    "18 yaş sınırı için anne veya babanın bilgileriyle hesap açıp ödemeyi alabilirsin, siteyi sen yönetirsin."
+                ]
+            },
+            {
+                soru: "Tarih araştırmaları için internetteki en güvenilir dijital arşivler hangileridir?",
+                kategori: "Tarih & Kültür",
+                yorumlar: [
+                    "Devlet Arşivleri Başkanlığı'nın sitesi fermanlar ve resmi belgeler için en iyisidir.",
+                    "İlber Ortaylı ve Halil İnalcık'ın kaynakça olarak gösterdiği vakıf sitelerine göz atabilirsin."
+                ]
+            }
+        ];
+
+        const cardsContainer = document.getElementById('cardsContainer');
+        const searchInput = document.getElementById('searchInput');
+        const commentModal = document.getElementById('commentModal');
+        const closeModal = document.getElementById('closeModal');
+        const modalQuestionText = document.getElementById('modalQuestionText');
+        const commentsContainer = document.getElementById('commentsContainer');
+
+        // SORULARI EKRANA KARE KARE BASAN FONKSİYON
+        function sorularıListele(filtrelenmisVeri) {
+            cardsContainer.innerHTML = ""; // Önce içini temizle
+            
+            if(filtrelenmisVeri.length === 0) {
+                cardsContainer.innerHTML = "<p style='grid-column: 1/-1; text-align:center; color:#94a3b8;'>Aradığınız kriterde soru bulunamadı.</p>";
+                return;
+            }
+
+            filtrelenmisVeri.forEach((veri, index) => {
+                const card = document.createElement('div');
+                card.className = 'card';
+                card.innerHTML = `
+                    <div class="card-title">${veri.soru}</div>
+                    <div class="card-footer">
+                        <span>📂 ${veri.kategori}</span>
+                        <span>💬 ${veri.yorumlar.length} Cevap</span>
+                    </div>
+                `;
+                
+                // Kareye tıklanınca yorum penceresini aç
+                card.addEventListener('click', () => yorum PenceresiniAc(veri));
+                cardsContainer.appendChild(card);
+            });
+        }
+
+        // YORUM PENCERESİNİ DOLDURUP AÇAN FONKSİYON
+        function yorumPenceresiniAc(veri) {
+            modalQuestionText.innerText = veri.soru;
+            commentsContainer.innerHTML = ""; // Eski yorumları temizle
+
+            veri.yorumlar.forEach(yorum => {
+                const yorumKutusu = document.createElement('div');
+                yorumKutusu.className = 'comment';
+                yorumKutusu.innerText = yorum;
+                commentsContainer.appendChild(yorumKutusu);
+            });
+
+            commentModal.style.display = 'flex'; // Pencereyi görünür yap
+        }
+
+        // PENCEREYİ KAPATMA
+        closeModal.addEventListener('click', () => {
+            commentModal.style.display = 'none';
+        });
+
+        // Boşluğa tıklayınca da kapansın
+        window.addEventListener('click', (e) => {
+            if (e.target === commentModal) {
+                commentModal.style.display = 'none';
+            }
+        });
+
+        // GERÇEK ZAMANLI ARAMA MOTORU AYARI
+        searchInput.addEventListener('input', (e) => {
+            const arananKelime = e.target.value.toLowerCase();
+            const filtrelenmis = sorularVerisi.filter(item => 
+                item.soru.toLowerCase().includes(arananKelime) || 
+                item.kategori.toLowerCase().includes(arananKelime)
+            );
+            sorularıListele(filtrelenmis);
+        });
+
+        // Sayfa ilk açıldığında tüm soruları yükle
+        sorularıListele(sorularVerisi);
+    </script>
+</body>
+</html>
